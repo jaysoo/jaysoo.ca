@@ -37,17 +37,16 @@ Write your post in standard Markdown here.
 
 The post will automatically publish at `/YYYY/MM/DD/your-post-slug/`, appear on the homepage, archive, RSS feed (`/feed.xml`), tag pages (`/tags/<tag>/`), and full-text search (`/search/`).
 
-## Deploying to Cloudflare Pages (Free)
+## Deploying to Cloudflare Workers (Static Assets, Free)
 
 1. Push this repository to GitHub.
-2. In the [Cloudflare Dashboard](https://dash.cloudflare.com/), go to **Workers & Pages** &rarr; **Create** &rarr; **Pages** &rarr; **Connect to Git**.
-3. Select this repository (`jaysoo.ca`) and configure the build settings:
-   * **Framework preset:** `Astro`
+2. In the [Cloudflare Dashboard](https://dash.cloudflare.com/), go to **Workers & Pages** &rarr; **Create** &rarr; **Import a repository**.
+3. Select this repository (`jaysoo.ca`) and configure the commands:
    * **Build command:** `npm run build`
-   * **Build output directory:** `dist`
-   * **Environment variable (optional):** `NODE_VERSION` = `22`
-4. Click **Save and Deploy**. Cloudflare Pages automatically builds and deploys on every push to `master` (or `main`), with preview URLs for pull requests.
+   * **Deploy command:** `npx wrangler deploy`
+   * **Preview command:** `npx wrangler versions upload`
+4. Click **Deploy**. Cloudflare automatically builds and deploys on every push to `master`, with preview URLs for branches/pull requests.
 5. **Custom Domain (`jaysoo.ca`):**
-   * In your Cloudflare Pages project, open **Custom domains** &rarr; **Set up a custom domain** &rarr; enter `jaysoo.ca` (and optionally `www.jaysoo.ca`).
-   * Point your domain's DNS to Cloudflare (or add the CNAME/ALIAS record Cloudflare provides). HTTPS certificates are provisioned automatically.
+   * In your Worker project, open **Settings** &rarr; **Domains & Routes** &rarr; **Add** &rarr; **Custom domain** &rarr; enter `jaysoo.ca` (and optionally `www.jaysoo.ca`).
+   * Point your domain's DNS to Cloudflare. HTTPS certificates are provisioned automatically.
    * All legacy redirects (`/archive.html`, `/tags.html`, `/search.html`, `/atom.xml`, and old post URLs) are handled automatically via `public/_redirects`.
