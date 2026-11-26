@@ -1,0 +1,143 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import {
+  formatDate,
+  getAllPosts,
+  getRelatedPosts,
+  slugifyTag,
+  type ParsedPost,
+} from '../../../../utils/posts';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllPosts();
+  return allPosts.map((item, index) => ({
+    params: {
+      year: item.year,
+      month: item.month,
+      day: item.day,
+      slug: item.slug,
+    },
+    props: {
+      item,
+      prevPost: index < allPosts.length - 1 ? allPosts[index + 1] : null,
+      nextPost: index > 0 ? allPosts[index - 1] : null,
+      relatedPosts: getRelatedPosts(item, allPosts, 5),
+    },
+  }));
+}
+
+interface Props {
+  item: ParsedPost;
+  prevPost: ParsedPost | null;
+  nextPost: ParsedPost | null;
+  relatedPosts: ParsedPost[];
+}
+
+const { item, prevPost, nextPost, relatedPosts } = Astro.props;
+const { post } = item;
+const { Content } = await render(post);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description ?? item.excerpt}
+  image={post.data.image}
+  ogType="article"
+  pubDate={post.data.pubDate}
+>
+  <article class="surface" data-pagefind-body>
+    <header class="page-banner">
+      <h1 data-pagefind-meta="title">{post.data.title}</h1>
+      {post.data.description && <p class="subtitle">{post.data.description}</p>}
+    </header>
+
+    <div class="surface-body">
+      <div class="post-layout">
+        <div>
+          <div class="prose">
+            {
+              post.data.image && (
+                <figure class="title-figure">
+                  <img src={post.data.image} alt={post.data.imageCaption ?? ''} />
+                  {post.data.imageCaption && <figcaption>{post.data.imageCaption}</figcaption>}
+                </figure>
+              )
+            }
+
+            <Content />
+          </div>
+
+          <nav class="post-nav" aria-label="Post navigation" data-pagefind-ignore>
+            <div class="post-nav-prev">
+              {
+                prevPost && (
+                  <a href={prevPost.url} title={prevPost.post.data.title}>
+                    &larr; {prevPost.post.data.title}
+                  </a>
+                )
+              }
+            </div>
+            <div class="post-nav-archive">
+              <a href="/archive/">Archive</a>
+            </div>
+            <div class="post-nav-next">
+              {
+                nextPost && (
+                  <a href={nextPost.url} title={nextPost.post.data.title}>
+                    {nextPost.post.data.title} &rarr;
+                  </a>
+                )
+              }
+            </div>
+          </nav>
+        </div>
+
+        <aside class="post-sidebar" data-pagefind-ignore>
+          <section class="sidebar-section">
+            <h3>Published</h3>
+            <time datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+          </section>
+
+          {
+            post.data.tags.length > 0 && (
+              <section class="sidebar-section">
+                <h3>Tags</h3>
+                <ul class="tag-list">
+                  {post.data.tags.map((tag) => (
+                    <li>
+                      <a
+                        class="tag-pill"
+                        href={`/tags/${slugifyTag(tag)}/`}
+                        data-pagefind-filter="tag"
+                      >
+                        {tag}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          {
+            relatedPosts.length > 0 && (
+              <section class="sidebar-section">
+                <h3>Related Posts</h3>
+                <ul class="related-list">
+                  {relatedPosts.map((related) => (
+                    <li>
+                      <a href={related.url}>{related.post.data.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

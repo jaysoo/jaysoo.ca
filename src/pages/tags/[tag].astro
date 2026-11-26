@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getAllPosts, getAllTags, slugifyTag, type TagInfo } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllPosts();
+  const tags = getAllTags(allPosts);
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: { tag },
+  }));
+}
+
+interface Props {
+  tag: TagInfo;
+}
+
+const { tag } = Astro.props;
+---
+
+<BaseLayout title={`Tag: ${tag.name}`} description={`Posts tagged with "${tag.name}"`}>
+  <div class="surface" data-pagefind-ignore>
+    <header class="page-banner">
+      <h1>Tag: {tag.name}</h1>
+      <p class="subtitle">
+        {tag.count} {tag.count === 1 ? 'post' : 'posts'} &middot;
+        <a href="/tags/" style="color: #f3c26b;">All tags</a>
+      </p>
+    </header>
+
+    <div class="surface-body">
+      <div class="post-list">
+        {
+          tag.posts.map((item) => (
+            <article class="post-card">
+              <header>
+                <h2>
+                  <a href={item.url}>{item.post.data.title}</a>
+                </h2>
+                <div class="post-meta">
+                  <time datetime={item.post.data.pubDate.toISOString()}>
+                    {formatDate(item.post.data.pubDate)}
+                  </time>
+                  <ul class="tag-list">
+                    {item.post.data.tags.map((t) => (
+                      <li>
+                        <a class="tag-pill" href={`/tags/${slugifyTag(t)}/`}>
+                          {t}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </header>
+              <p class="post-excerpt">{item.excerpt}</p>
+              <a class="read-more" href={item.url}>
+                Read more &rarr;
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>

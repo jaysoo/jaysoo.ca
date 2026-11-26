@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatShortDate, getAllPosts, type ParsedPost } from '../utils/posts';
+
+const allPosts = await getAllPosts();
+
+const postsByYear = new Map<string, ParsedPost[]>();
+for (const item of allPosts) {
+  const list = postsByYear.get(item.year) ?? [];
+  list.push(item);
+  postsByYear.set(item.year, list);
+}
+const years = [...postsByYear.entries()];
+---
+
+<BaseLayout title="Archive" description={`Complete archive of ${allPosts.length} blog posts`}>
+  <div class="surface" data-pagefind-ignore>
+    <header class="page-banner">
+      <h1>Post Archive</h1>
+      <p class="subtitle">{allPosts.length} posts from {years.at(-1)?.[0]} to {years[0]?.[0]}</p>
+    </header>
+
+    <div class="surface-body">
+      {
+        years.map(([year, posts]) => (
+          <section class="year-group">
+            <h2 id={`year-${year}`}>{year}</h2>
+            <ul class="compact-post-list">
+              {posts.map((item) => (
+                <li>
+                  <time datetime={item.post.data.pubDate.toISOString()}>
+                    {formatShortDate(item.post.data.pubDate)}
+                  </time>
+                  <a href={item.url}>{item.post.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getAllPosts, slugifyTag } from '../utils/posts';
+
+const allPosts = await getAllPosts();
+const recentPosts = allPosts.slice(0, 10);
+---
+
+<BaseLayout title="Jack Hsu" description="Web developer blogging about technology">
+  <div class="surface">
+    <div class="surface-body">
+      <div class="post-list">
+        {
+          recentPosts.map((item) => (
+            <article class="post-card">
+              <header>
+                <h2>
+                  <a href={item.url}>{item.post.data.title}</a>
+                </h2>
+                <div class="post-meta">
+                  <time datetime={item.post.data.pubDate.toISOString()}>
+                    {formatDate(item.post.data.pubDate)}
+                  </time>
+                  {item.post.data.tags.length > 0 && (
+                    <ul class="tag-list" aria-label="Tags">
+                      {item.post.data.tags.map((tag) => (
+                        <li>
+                          <a class="tag-pill" href={`/tags/${slugifyTag(tag)}/`}>
+                            {tag}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </header>
+              <p class="post-excerpt">{item.excerpt}</p>
+              <a class="read-more" href={item.url}>
+                Read more &rarr;
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="archive-cta">
+        <a href="/archive/">View full archive ({allPosts.length} posts) &rarr;</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

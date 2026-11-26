@@ -1,14 +1,18 @@
-_delicious_cache
-.tweet-cache
-.asset-cache
+# build output
+dist/
+.astro/
 
-Thumbs.db
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# OS / editor
 .DS_Store
-
-!.gitkeep
-
-.rbenv-version
-
+Thumbs.db
 *.swp
-
-.sprockets*

@@ -1,0 +1,9 @@
+# Legacy Jekyll page redirects
+/archive.html /archive/ 301
+/tags.html /tags/ 301
+/search.html /search/ 301
+/atom.xml /feed.xml 301
+
+# Preserved Jekyll redirect_from entries
+/2014/03/20/i18n-with-es6-template-strings/ /2014/03/20/i18n-with-es2015-template-literals/ 301
+/2015/03/13/different-approach-to-angular-directives/ /2015/03/13/avoiding-composability-issues-with-angular-1-directives/ 301

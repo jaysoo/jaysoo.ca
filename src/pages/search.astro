@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Search all blog posts" noindex={true}>
+  <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+
+  <div class="surface" data-pagefind-ignore>
+    <header class="page-banner">
+      <h1>Search</h1>
+      <p class="subtitle">Full-text search across all posts and tags</p>
+    </header>
+
+    <div class="surface-body">
+      <div id="search"></div>
+      <noscript>
+        <p>JavaScript is required to run client-side search. Browse the <a href="/archive/">archive</a> or <a href="/tags/">tags</a> instead.</p>
+      </noscript>
+    </div>
+  </div>
+
+  <style is:global>
+    :root {
+      --pagefind-ui-scale: 0.95;
+      --pagefind-ui-primary: #9a4d00;
+      --pagefind-ui-text: #222524;
+      --pagefind-ui-background: #ffffff;
+      --pagefind-ui-border: #d8d7cc;
+      --pagefind-ui-tag: #efeee6;
+      --pagefind-ui-border-radius: 6px;
+      --pagefind-ui-font: var(--font-sans);
+    }
+  </style>
+
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof PagefindUI !== 'undefined') {
+        new PagefindUI({
+          element: '#search',
+          showSubResults: true,
+          showImages: false,
+        });
+      } else {
+        const el = document.getElementById('search');
+        if (el) {
+          el.innerHTML =
+            '<p>Search index is generated on production builds (<code>npm run build</code>). Browse the <a href="/archive/">archive</a> or <a href="/tags/">tags</a> while in dev mode.</p>';
+        }
+      }
+    });
+  </script>
+</BaseLayout>

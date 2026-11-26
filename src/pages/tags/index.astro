@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatShortDate, getAllPosts, getAllTags } from '../../utils/posts';
+
+const allPosts = await getAllPosts();
+const tags = getAllTags(allPosts);
+---
+
+<BaseLayout title="Tags" description="Browse all blog posts by tag">
+  <div class="surface" data-pagefind-ignore>
+    <header class="page-banner">
+      <h1>Posts by Tag</h1>
+      <p class="subtitle">{tags.length} tags across {allPosts.length} posts</p>
+    </header>
+
+    <div class="surface-body">
+      <section style="margin-bottom: 2.25rem;">
+        <ul class="tag-list">
+          {
+            tags.map((tag) => (
+              <li>
+                <a class="tag-pill" href={`/tags/${tag.slug}/`}>
+                  {tag.name} <span class="tag-count">{tag.count}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      {
+        tags.map((tag) => (
+          <section class="tag-group">
+            <h2 id={`${tag.name}-ref`}>
+              <a
+                id={`${tag.slug}-ref`}
+                href={`/tags/${tag.slug}/`}
+                style="text-decoration: none; color: inherit;"
+              >
+                {tag.name}
+              </a>
+            </h2>
+            <ul class="compact-post-list">
+              {tag.posts.map((item) => (
+                <li>
+                  <time datetime={item.post.data.pubDate.toISOString()}>
+                    {formatShortDate(item.post.data.pubDate)}
+                  </time>
+                  <a href={item.url}>{item.post.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
