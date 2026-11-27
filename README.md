@@ -44,7 +44,7 @@ The post will automatically publish at `/YYYY/MM/DD/your-post-slug/`, appear on 
 3. Select this repository (`jaysoo.ca`) and configure the commands:
    * **Build command:** `npm run build`
    * **Deploy command:** `npx wrangler deploy`
-   * **Preview command:** `npx wrangler versions upload`
+   * **Preview command:** `npx wrangler preview`
 4. Click **Deploy**. Cloudflare automatically builds and deploys on every push to `master`, with preview URLs for branches/pull requests.
 5. **Custom Domain (`jaysoo.ca`):**
    * In your Worker project, open **Settings** &rarr; **Domains & Routes** &rarr; **Add** &rarr; **Custom domain** &rarr; enter `jaysoo.ca` (and optionally `www.jaysoo.ca`).
